@@ -32,6 +32,7 @@ ROOTS = (
     "config",
     "src",
     "scripts",
+    "packaging",
     "tests",
     "patches",
     "docs",
@@ -53,6 +54,7 @@ TEXT_SUFFIXES = frozenset(
         ".plist",
         ".patch",
         ".svg",
+        ".swift",
     }
 )
 PERSONAL_PATH = re.compile(rb"/(?:Users|home)/[^/\s\"<>]+/|/(?:private)/var/folders/")

@@ -15,9 +15,14 @@ done
 
 openssl_prefix="$(HOMEBREW_NO_AUTO_UPDATE=1 brew --prefix openssl@3)"
 brew_prefix="$(HOMEBREW_NO_AUTO_UPDATE=1 brew --prefix)"
+ffmpeg_prefix="${AIRPLAY_BRIDGE_FFMPEG_PREFIX:-$brew_prefix/opt/ffmpeg}"
 python_bin="$(HOMEBREW_NO_AUTO_UPDATE=1 brew --prefix python@3.15)/bin/python3.15"
 test -x "$python_bin" || { echo 'Нужен Homebrew Python 3.15' >&2; exit 1; }
-export PKG_CONFIG_PATH="$openssl_prefix/lib/pkgconfig:$brew_prefix/lib/pkgconfig"
+test -f "$ffmpeg_prefix/lib/pkgconfig/libavcodec.pc" || {
+  echo 'Не найден каталог pkg-config для FFmpeg' >&2
+  exit 1
+}
+export PKG_CONFIG_PATH="$ffmpeg_prefix/lib/pkgconfig:$openssl_prefix/lib/pkgconfig:$brew_prefix/lib/pkgconfig"
 packages="libconfig popt libssl libcrypto libavutil libavcodec libavformat libswresample"
 pkg-config --exists $packages || { echo 'Не установлены зависимости из README.md' >&2; exit 1; }
 

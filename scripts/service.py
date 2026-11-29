@@ -21,7 +21,7 @@ from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 SERVICE_ID = "airplay-volume-bridge"
 LABEL = "local." + SERVICE_ID
 LAUNCHCTL = "/bin/launchctl"

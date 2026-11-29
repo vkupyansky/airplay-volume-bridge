@@ -5,7 +5,7 @@
 A local macOS service that receives music from an iPhone over AirPlay and lets
 the phone's volume slider and buttons control the Mac's system volume.
 
-**[Download v0.1.0 source](https://github.com/vkupyansky/airplay-volume-bridge/releases/download/v0.1.0/airplay-volume-bridge-0.1.0-source.tar.gz)** · [Release and SHA256SUMS](https://github.com/vkupyansky/airplay-volume-bridge/releases/tag/v0.1.0)
+**[Download the DMG](https://github.com/vkupyansky/airplay-volume-bridge/releases/download/v0.1.1/AirPlay-Volume-Bridge-0.1.1-arm64.dmg)** · [Release and SHA256SUMS](https://github.com/vkupyansky/airplay-volume-bridge/releases/tag/v0.1.1)
 
 ## Features
 
@@ -18,9 +18,17 @@ the phone's volume slider and buttons control the Mac's system volume.
 
 ## Install and run
 
-Verified on macOS 27.2.1 with Apple Silicon. Building requires Xcode Command Line
-Tools, Homebrew and Python 3.15. Other macOS versions and Intel Macs have not
-been verified.
+The DMG requires Apple Silicon and macOS 27.2 or later. It includes its runtime
+and was tested on macOS 27.2.1.
+
+1. Open the DMG, then open the AirPlay Volume Bridge installer and click **Install**.
+2. If macOS blocks the unnotarized installer, verify its SHA-256 against the release.
+   Open **System Settings → Privacy & Security → Open Anyway** after the first
+   attempted launch and confirm. [Apple's instructions](https://support.apple.com/en-us/102445)
+
+### Build from source
+
+Building requires Xcode Command Line Tools, Homebrew and Python 3.15.
 
 Extract the release archive, open a terminal in its directory and run:
 
@@ -65,7 +73,7 @@ BRIDGE="$HOME/Library/Application Support/airplay-volume-bridge/bin/airplay-volu
 | `version` | Show the version |
 | `uninstall` | Remove the service, preserving configuration and data |
 
-To update, extract a new release and run `make install` again.
+To update, open the new DMG or run `make install` from the new source release.
 After an earlier `stop`, run `start` explicitly.
 
 ## Checks
@@ -89,8 +97,8 @@ are described in the [testing guide](docs/testing.md) (Russian).
 - Control flows from iPhone to Mac. Mac volume keys do not necessarily move the iPhone slider.
 - Requires an audio output with software volume control. HDMI and some USB DACs may
   not provide it; the service reports an error instead of claiming success.
-- Homebrew libraries remain necessary after installation; keep them while using the service.
-- No Apple notarization. Sources are built and signed locally.
+- Source installations depend on Homebrew libraries. The DMG bundles its runtime.
+- The DMG is ad hoc signed and has no Apple notarization.
 - Connection after Mac sleep and wake has not yet been verified.
 
 ## Documentation
@@ -104,6 +112,6 @@ The technical guides are maintained in Russian:
 ## License
 
 The project's code and patches use [MIT](LICENSE).
-The receiver is based on Shairport Sync; third-party components and their
-licenses are listed in [NOTICE](NOTICE). Dependencies are downloaded separately
-and are not included in the source archive.
+The receiver is based on Shairport Sync. See [NOTICE](NOTICE) for the
+third-party components. The release includes corresponding library sources
+and the DMG includes their license notices.

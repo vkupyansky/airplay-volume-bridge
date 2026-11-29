@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>ru</string>
+    <key>CFBundleExecutable</key>
+    <string>AirPlayVolumeBridgeInstaller</string>
+    <key>CFBundleIdentifier</key>
+    <string>local.airplay-volume-bridge.installer</string>
+    <key>CFBundleName</key>
+    <string>Установщик AirPlay Volume Bridge</string>
+    <key>CFBundleDisplayName</key>
+    <string>Установщик AirPlay Volume Bridge</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>27.2</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+</dict>
+</plist>
