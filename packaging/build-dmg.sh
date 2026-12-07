@@ -1,12 +1,17 @@
 #!/bin/bash
 set -euo pipefail
 
-if [[ $# != 2 ]]; then
-  echo "Usage: bash packaging/build-dmg.sh FFmpeg-prefix notices-directory" >&2
+if [[ $# != 3 ]]; then
+  echo "Usage: bash packaging/build-dmg.sh FFmpeg-prefix OpenSSL-prefix notices-directory" >&2
   exit 64
 fi
 ffmpeg_prefix="$(cd "$1" && pwd -P)"
-notices_dir="$(cd "$2" && pwd -P)"
+openssl_prefix="$(cd "$2" && pwd -P)"
+notices_dir="$(cd "$3" && pwd -P)"
+if [[ "$(PKG_CONFIG_LIBDIR="$openssl_prefix/lib/pkgconfig" pkg-config --modversion openssl)" != 3.5.10 ]]; then
+  echo "A built OpenSSL 3.5.10 prefix is required" >&2
+  exit 64
+fi
 if [[ ! -f "$ffmpeg_prefix/lib/pkgconfig/libavcodec.pc" || -z "$(ls -A "$notices_dir")" ]]; then
   echo "A built minimal FFmpeg prefix and nonempty notices directory are required" >&2
   exit 64
@@ -43,10 +48,11 @@ trap cleanup EXIT
 uv venv --no-project --python "$managed_python" --cache-dir "$work/uv-cache" "$stage/freeze"
 python_bin="$stage/freeze/bin/python"
 uv pip install --python "$python_bin" --cache-dir "$work/uv-cache" \
-  'pyinstaller==6.19.0' 'altgraph==0.17.5' 'macholib==1.16.4' 'packaging==26.4' \
+  'pyinstaller==6.22.1' 'altgraph==0.17.5' 'macholib==1.16.4' 'packaging==26.4' \
   'pyinstaller-hooks-contrib==2026.10' 'setuptools==84.2.1'
 
-AIRPLAY_BRIDGE_FFMPEG_PREFIX="$ffmpeg_prefix" bash scripts/build.sh
+AIRPLAY_BRIDGE_FFMPEG_PREFIX="$ffmpeg_prefix" \
+  AIRPLAY_BRIDGE_OPENSSL_PREFIX="$openssl_prefix" bash scripts/build.sh
 version="$("$python_bin" -c 'import pathlib, tomllib; print(tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"])')"
 
 image="$stage/image"
@@ -59,7 +65,7 @@ cp packaging/Info.plist "$app/Contents/Info.plist"
 xcrun swiftc -swift-version 6 -warnings-as-errors -O -target arm64-apple-macosx27.2 \
   -o "$app/Contents/MacOS/AirPlayVolumeBridgeInstaller" packaging/Installer.swift
 "$python_bin" packaging/bundle_native.py --receiver work/bin/shairport-sync --helper work/bin/mac-volume \
-  --ffmpeg-prefix "$ffmpeg_prefix" --output "$payload/bin"
+  --ffmpeg-prefix "$ffmpeg_prefix" --openssl-prefix "$openssl_prefix" --output "$payload/bin"
 cp config/receiver.conf "$payload/config/"
 
 "$python_bin" -m PyInstaller --log-level WARN --onefile --target-arch arm64 --name controller \

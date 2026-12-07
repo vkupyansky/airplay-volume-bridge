@@ -10,7 +10,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 BREW = Path("/opt/homebrew")
-BREW_VERSIONS = {"libconfig": "1.8.3", "openssl@3": "3.5.9", "popt": "1.19"}
+BREW_VERSIONS = {"libconfig": "1.8.3", "popt": "1.19"}
+OPENSSL_LIBRARIES = frozenset({"libcrypto", "libssl"})
 FFMPEG_LIBRARIES = frozenset(
     {"libavcodec", "libavformat", "libavutil", "libswresample"}
 )
@@ -61,7 +62,12 @@ def load_commands(path: Path) -> MachO:
     return MachO(tuple(dependencies), tuple(rpaths), install_name)
 
 
-def resolve_dependency(path: str, source: Path, commands: MachO, ffmpeg: Path) -> Path:
+def resolve_dependency(
+    path: str,
+    source: Path,
+    commands: MachO,
+    portable_libraries: dict[Path, frozenset[str]],
+) -> Path:
     candidates = [Path(path)]
     if path.startswith("@loader_path/"):
         candidates = [source.parent / path.removeprefix("@loader_path/")]
@@ -74,10 +80,10 @@ def resolve_dependency(path: str, source: Path, commands: MachO, ffmpeg: Path) -
     if len(resolved) != 1:
         raise ValueError(f"Cannot resolve {path} from {source}: {sorted(resolved)}")
     dependency = resolved.pop()
-    if dependency.is_relative_to(ffmpeg / "lib"):
-        if dependency.name.split(".", 1)[0] in FFMPEG_LIBRARIES:
-            return dependency
-    elif dependency.is_relative_to(BREW / "Cellar"):
+    allowed = portable_libraries.get(dependency.parent, frozenset())
+    if dependency.name.split(".", 1)[0] in allowed:
+        return dependency
+    if dependency.is_relative_to(BREW / "Cellar"):
         formula, version, *_ = dependency.relative_to(BREW / "Cellar").parts
         if BREW_VERSIONS.get(formula) == version:
             return dependency
@@ -85,7 +91,9 @@ def resolve_dependency(path: str, source: Path, commands: MachO, ffmpeg: Path) -
 
 
 def collect(
-    roots: dict[Path, Path], library_dir: Path, ffmpeg: Path
+    roots: dict[Path, Path],
+    library_dir: Path,
+    portable_libraries: dict[Path, frozenset[str]],
 ) -> tuple[dict[Path, Path], dict[Path, tuple[MachO, dict[str, Path]]]]:
     destinations = dict(roots)
     names = set(roots.values())
@@ -100,7 +108,7 @@ def collect(
         for name in commands.dependencies:
             if name.startswith(SYSTEM_ROOTS):
                 continue
-            library = resolve_dependency(name, source, commands, ffmpeg)
+            library = resolve_dependency(name, source, commands, portable_libraries)
             if library not in destinations:
                 target = library_dir / library.name
                 if target in names:
@@ -168,6 +176,7 @@ def main() -> None:
     parser.add_argument("--receiver", type=Path, required=True)
     parser.add_argument("--helper", type=Path, required=True)
     parser.add_argument("--ffmpeg-prefix", type=Path, required=True)
+    parser.add_argument("--openssl-prefix", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     output = args.output.resolve()
@@ -177,16 +186,26 @@ def main() -> None:
         args.helper.resolve(strict=True): output / "mac-volume",
     }
     ffmpeg = args.ffmpeg_prefix.resolve(strict=True)
-    if ffmpeg.is_relative_to(BREW):
-        raise ValueError("A separately built FFmpeg prefix is required")
-    destinations, objects = collect(roots, library_dir, ffmpeg)
-    linked_ffmpeg = {
-        path.name.split(".", 1)[0]
-        for path in destinations
-        if path.is_relative_to(ffmpeg / "lib")
+    openssl = args.openssl_prefix.resolve(strict=True)
+    if ffmpeg == openssl or any(
+        path.is_relative_to(BREW) for path in (ffmpeg, openssl)
+    ):
+        raise ValueError("Separate FFmpeg and OpenSSL build prefixes are required")
+    portable_libraries = {
+        ffmpeg / "lib": FFMPEG_LIBRARIES,
+        openssl / "lib": OPENSSL_LIBRARIES,
     }
-    if linked_ffmpeg != FFMPEG_LIBRARIES:
-        raise ValueError(f"Unexpected FFmpeg closure: {sorted(linked_ffmpeg)}")
+    destinations, objects = collect(roots, library_dir, portable_libraries)
+    for directory, expected in portable_libraries.items():
+        linked = {
+            path.name.split(".", 1)[0]
+            for path in destinations
+            if path.parent == directory
+        }
+        if linked != expected:
+            raise ValueError(
+                f"Unexpected library closure for {directory}: {sorted(linked)}"
+            )
     library_dir.mkdir(parents=True, exist_ok=False)
     for source, target in destinations.items():
         commands, dependencies = objects[source]

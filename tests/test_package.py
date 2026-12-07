@@ -55,6 +55,7 @@ class PackageTests(unittest.TestCase):
         self.write("scripts/__pycache__/cache.pyc", "cache")
         self.write("scripts/cache.pyc", "cache")
         self.write(".github/workflows/check.yml", "name: checks\n")
+        self.write("src/volume_keys.m", "#import <AppKit/AppKit.h>\n")
         scanner = Scanner()
         archive, checksums = package.package(self.project, runner=scanner)
         self.assertEqual(
@@ -65,6 +66,7 @@ class PackageTests(unittest.TestCase):
                 "README.ru.md",
                 "pyproject.toml",
                 "src/main.c",
+                "src/volume_keys.m",
             ],
         )
         self.assertIn("--redact", scanner.command)

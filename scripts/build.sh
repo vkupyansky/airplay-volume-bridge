@@ -13,7 +13,7 @@ for tool in clang autoreconf automake pkg-config brew; do
   command -v "$tool" >/dev/null || { echo "Не найден инструмент: $tool" >&2; exit 1; }
 done
 
-openssl_prefix="$(HOMEBREW_NO_AUTO_UPDATE=1 brew --prefix openssl@3)"
+openssl_prefix="${AIRPLAY_BRIDGE_OPENSSL_PREFIX:-$(HOMEBREW_NO_AUTO_UPDATE=1 brew --prefix openssl@3)}"
 brew_prefix="$(HOMEBREW_NO_AUTO_UPDATE=1 brew --prefix)"
 ffmpeg_prefix="${AIRPLAY_BRIDGE_FFMPEG_PREFIX:-$brew_prefix/opt/ffmpeg}"
 python_bin="$(HOMEBREW_NO_AUTO_UPDATE=1 brew --prefix python@3.15)/bin/python3.15"

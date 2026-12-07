@@ -13,7 +13,7 @@ Redistributing compiled binaries requires reviewing the licenses of the actual
 linked dependencies, including the configuration of the FFmpeg build.
 
 The macOS disk image bundles a reduced, dynamically linked FFmpeg build
-(LGPL-2.1-or-later), libconfig (LGPL-2.1-or-later), OpenSSL (Apache-2.0), popt
+(LGPL-2.1-or-later), libconfig (LGPL-2.1-or-later), OpenSSL 3.5.10 (Apache-2.0), popt
 (MIT), and a controller bundled with CPython and the PyInstaller bootloader.
 The disk image includes dependency notices. The library-source release asset
 includes the corresponding FFmpeg and libconfig sources. Build scripts are

@@ -5,12 +5,13 @@
 A local macOS service that receives music from an iPhone over AirPlay and lets
 the phone's volume slider and buttons control the Mac's system volume.
 
-**[Download the DMG](https://github.com/vkupyansky/airplay-volume-bridge/releases/download/v0.1.1/AirPlay-Volume-Bridge-0.1.1-arm64.dmg)** · [Release and SHA256SUMS](https://github.com/vkupyansky/airplay-volume-bridge/releases/tag/v0.1.1)
+**[Download the DMG](https://github.com/vkupyansky/airplay-volume-bridge/releases/download/v0.2.0/AirPlay-Volume-Bridge-0.2.0-arm64.dmg)** · [Release and SHA256SUMS](https://github.com/vkupyansky/airplay-volume-bridge/releases/tag/v0.2.0)
 
 ## Features
 
 - Stream Apple Music from an iPhone to the Mac's speakers.
 - Control the Mac's system volume from the phone, including mute.
+- Control compatible multi-output devices, such as built-in speakers paired with an analog subwoofer.
 - One native C process, with no separate process for each button press.
 - Login startup and crash recovery managed by launchd.
 - No iPhone app, cloud service, account or connection password.
@@ -103,11 +104,18 @@ are described in the [testing guide](docs/testing.md) (Russian).
 
 ### Volume keys on a multi-output device
 
-Select the device created in Audio MIDI Setup, then run
-`work/bin/mac-volume watch-keys` from the source checkout. Each member needs
-software volume control. Grant keyboard access in macOS privacy settings if
-requested. The helper handles volume keys only for the device selected at
-startup. Press `Ctrl+C` to stop it.
+Create and select a multi-output device in Audio MIDI Setup. Each member
+needs software volume control. Start the optional helper in Terminal.
+
+```sh
+"$HOME/Library/Application Support/airplay-volume-bridge/bin/mac-volume" watch-keys
+```
+
+Grant Input Monitoring and Accessibility in macOS privacy settings if needed.
+The helper handles the volume and mute keys while its selected multi-output
+device is active. Press `Ctrl+C` to stop it. The installer starts the AirPlay
+receiver only. To switch outputs when plugging in an analog cable, see the
+[optional device UID arguments](docs/architecture.md#громкость).
 
 ## Documentation
 

@@ -41,6 +41,7 @@ TEXT_SUFFIXES = frozenset(
     {
         ".c",
         ".h",
+        ".m",
         ".sh",
         ".py",
         ".toml",

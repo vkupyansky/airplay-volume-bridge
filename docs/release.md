@@ -1,19 +1,23 @@
 # Подготовка выпуска
 
-1. Обновить версию согласованно в `pyproject.toml` и CLI управления.
+1. Обновить версию в `pyproject.toml`, `uv.lock` и CLI управления. Повысить номер
+   сборки в `packaging/Info.plist` и обновить ссылки на скачивание в README.
 2. Выполнить `make check` и проверки установленной версии из `testing.md`.
 3. Проверить полный состав изменений и актуальность README.
 4. Проверить исходники и всю историю Git с Gitleaks с включённой редактировкой
    секретов в выводе. Дополнительно проверить локальные пути и приватные данные.
 5. Выполнить `make release`. Архив содержит только разрешённые исходные файлы;
    рабочий каталог, конфигурация установленной службы и логи в него не входят.
-6. Для DMG собрать отдельный FFmpeg командой `bash scripts/build-portable-ffmpeg.sh`.
-   Подготовить лицензии и архив соответствующих исходников FFmpeg и libconfig.
-   Этот образ использует минимальную LGPL-сборку FFmpeg.
+6. Для DMG распаковать исходники выпуска в рабочий каталог под `/tmp`, чтобы
+   строка конфигурации FFmpeg не содержала пользовательского пути. Собрать
+   библиотеки командами `bash scripts/build-portable-ffmpeg.sh` и
+   `bash scripts/build-portable-openssl.sh`. Подготовить лицензии и архив
+   соответствующих исходников FFmpeg и libconfig. Образ использует минимальную
+   LGPL-сборку FFmpeg и отдельно собранный OpenSSL.
 7. Собрать образ командой
-   `bash packaging/build-dmg.sh work/portable-ffmpeg/prefix work/release-notices`.
+   `bash packaging/build-dmg.sh work/portable-ffmpeg/prefix work/portable-openssl/prefix work/release-notices`.
    Проверить образ командой
-   `bash packaging/check-dmg.sh work/dmg/AirPlay-Volume-Bridge-0.1.1-arm64.dmg`.
+   `bash packaging/check-dmg.sh work/dmg/AirPlay-Volume-Bridge-0.2.0-arm64.dmg`.
 8. Включить в `SHA256SUMS` исходники проекта, архив библиотек и DMG.
    Опубликовать согласованный тег и выпуск, затем проверить скачивание и хеши.
 
