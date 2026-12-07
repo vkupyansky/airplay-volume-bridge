@@ -17,6 +17,9 @@ int main(void) {
     const VolumeValue request = {.volume = 0.5, .muted = false};
     assert(system_volume_apply(&request, NULL) != 0);
     assert(system_volume_read(NULL) != 0);
-    puts("system_volume: неверные запросы отклонены до CoreAudio");
+    assert(system_volume_read_group(NULL) != 0);
+    assert(system_volume_apply_group(&request, 0, &state) != 0);
+    assert(state.device_id == 999 && state.volume == 0.25 && state.muted);
+    puts("system_volume: неверные запросы и смена аудиовыхода отклонены");
     return 0;
 }

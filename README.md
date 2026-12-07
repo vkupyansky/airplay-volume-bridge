@@ -101,6 +101,14 @@ are described in the [testing guide](docs/testing.md) (Russian).
 - The DMG is ad hoc signed and has no Apple notarization.
 - Connection after Mac sleep and wake has not yet been verified.
 
+### Volume keys on a multi-output device
+
+Select the device created in Audio MIDI Setup, then run
+`work/bin/mac-volume watch-keys` from the source checkout. Each member needs
+software volume control. Grant keyboard access in macOS privacy settings if
+requested. The helper handles volume keys only for the device selected at
+startup. Press `Ctrl+C` to stop it.
+
 ## Documentation
 
 The technical guides are maintained in Russian:

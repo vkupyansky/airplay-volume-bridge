@@ -4,6 +4,7 @@
 
 #include "system_volume.h"
 #include "receiver_config.h"
+#include "volume_keys.h"
 
 static void print_state(const SystemVolumeState *state) {
     printf("{\"device_id\":%" PRIu32 ",\"volume\":%.9g,\"muted\":%s}\n",
@@ -12,12 +13,21 @@ static void print_state(const SystemVolumeState *state) {
 
 static int usage(void) {
     fputs("Использование: mac-volume status | mac-volume --dry-run <дБ> | mac-volume <дБ>\n"
-          "              mac-volume check-config <путь>\n"
+          "              mac-volume check-config <путь> | mac-volume watch-keys [UID [JACK_UID SPEAKERS_UID]]\n"
+          "              mac-volume request-key-access\n"
           "Допустимы конечные значения от -30 до 0; -144 включает mute\n", stderr);
     return 2;
 }
 
 int main(int argc, char *argv[]) {
+    if (argc == 2 && strcmp(argv[1], "request-key-access") == 0) {
+        return volume_keys_request_access();
+    }
+    if ((argc == 2 || argc == 3 || argc == 5) && strcmp(argv[1], "watch-keys") == 0) {
+        return volume_keys_watch(argc >= 3 ? argv[2] : NULL,
+                                 argc == 5 ? argv[3] : NULL,
+                                 argc == 5 ? argv[4] : NULL);
+    }
     if (argc == 3 && strcmp(argv[1], "check-config") == 0) {
         int port = 0;
         const int result = receiver_config_check(argv[2], &port);

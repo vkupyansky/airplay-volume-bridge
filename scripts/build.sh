@@ -48,7 +48,8 @@ trap 'tail -n 35 "$build_log" >&2' ERR
   patch --silent -p1 < "$project_dir/patches/shairport-version.patch"
   autoreconf --force --install --verbose
   # проверки autoconf используют искусственные объявления функций
-  CFLAGS=-O2 CXXFLAGS=-O2 ./configure --with-os=darwin --with-coreaudio \
+  CFLAGS=-O2 CXXFLAGS=-O2 LIBS="-framework CoreFoundation" \
+    ./configure --with-os=darwin --with-coreaudio \
     --with-dns_sd --with-ssl=openssl --with-ffmpeg \
     --without-create-user-group --without-configfiles --prefix=/usr/local \
     --sysconfdir=/etc/airplay-volume-bridge
@@ -59,9 +60,10 @@ trap - ERR
 cp "$source_dir/shairport-sync" work/bin/.shairport-sync.new
 chmod 755 work/bin/.shairport-sync.new
 mv -f work/bin/.shairport-sync.new work/bin/shairport-sync
-clang -std=c17 -O2 -Wall -Wextra -Wpedantic -Werror \
-  $(pkg-config --cflags libconfig) src/mac_volume.c src/system_volume.c src/receiver_config.c \
-  $(pkg-config --libs libconfig) -framework AudioToolbox -framework CoreAudio \
+clang -std=c17 -fobjc-arc -O2 -Wall -Wextra -Wpedantic -Werror \
+  $(pkg-config --cflags libconfig) src/mac_volume.c src/system_volume.c src/receiver_config.c src/volume_keys.m \
+  $(pkg-config --libs libconfig) -framework AppKit -framework AudioToolbox -framework CoreAudio \
+  -framework CoreFoundation -framework CoreGraphics \
   -o work/bin/.mac-volume.new
 mv -f work/bin/.mac-volume.new work/bin/mac-volume
 "$python_bin" scripts/build_info.py
